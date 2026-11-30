@@ -18,8 +18,6 @@ namespace FSO.Common.Utils
     ///
     /// Pointer motion always uses the newest position, so movement never waits behind a backlog.
     /// Where SDL cannot be reached (the Windows DirectX build) poll-and-diff is used instead.
-    ///
-    /// Set SIMITONE_CLICK_DEBUG=1 to log what the event watch receives.
     /// </summary>
     public static class MouseInputPump
     {
@@ -103,9 +101,6 @@ namespace FSO.Common.Utils
         private static bool Watched;
         private static bool InstallTried;
 
-        private static readonly bool Debug =
-            Environment.GetEnvironmentVariable("SIMITONE_CLICK_DEBUG") != null;
-
         /// <summary>
         /// Reads the mouse and records anything that changed since the last poll. Safe to call
         /// more than once per frame; only Sample() consumes transitions.
@@ -171,7 +166,6 @@ namespace FSO.Common.Utils
                         click = Clicks.Dequeue();
                     }
                     if (now - click.At <= ClickTtlMs) break;
-                    if (Debug) Console.WriteLine("[input] dropped stale click");
                 }
 
                 return new MouseState(click.X, click.Y, Latest.ScrollWheelValue,
@@ -201,7 +195,6 @@ namespace FSO.Common.Utils
 
                     var down = type == SDL_MOUSEBUTTONDOWN;
                     LeftDown = down;
-                    if (Debug) Console.WriteLine($"[input] SDL button {(down ? "down" : "up")} at {b.X},{b.Y}");
 
                     lock (Sync)
                     {
@@ -257,16 +250,13 @@ namespace FSO.Common.Utils
                     addWatch(Filter, IntPtr.Zero);
                     PumpEvents = Marshal.GetDelegateForFunctionPointer<PumpEventsFn>(pumpPtr);
                     Watched = true;
-                    if (Debug) Console.WriteLine($"[input] SDL event watch installed via {name}");
                     return;
                 }
-                catch (Exception ex)
+                catch
                 {
-                    if (Debug) Console.WriteLine($"[input] SDL event watch failed for {name}: {ex.Message}");
+                    // try the next candidate library name
                 }
             }
-
-            if (Debug) Console.WriteLine("[input] SDL event watch unavailable, using poll fallback");
         }
 
         private static bool SameButtons(MouseState a, MouseState b)

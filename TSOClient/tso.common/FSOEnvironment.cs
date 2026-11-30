@@ -19,6 +19,12 @@ namespace FSO.Common
         public static int GLVer = 3;
         public static float UIZoomFactor = 1f;
         public static float DPIScaleFactor = 1;
+        /// <summary>
+        /// Extra supersampling applied to the whole scene on high-density displays: the backbuffer is
+        /// this many device pixels per UI point, so UI elements keep their point size (and text stays
+        /// crisp) instead of being upscaled by the compositor.
+        /// </summary>
+        public static float RenderScaleFactor = 1;
         public static bool SoftwareKeyboard = false;
         public static bool NoSound = false;
         public static int RefreshRate = 60;

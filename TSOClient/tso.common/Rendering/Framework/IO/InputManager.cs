@@ -480,8 +480,6 @@ namespace FSO.Common.Rendering.Framework.IO
             return (capsLock ^ shift) ? char.ToUpper(baseChar) : baseChar;
         }
 
-        private static readonly bool ClickDebug = System.Environment.GetEnvironmentVariable("SIMITONE_CLICK_DEBUG") != null;
-
         public void HandleMouseEvents(UpdateState state)
         {
             foreach (var mouse in state.MouseStates) {
@@ -496,13 +494,6 @@ namespace FSO.Common.Rendering.Framework.IO
 
                 var topMost =
                     state.MouseEvents.Where(x => x.Item1 == mouse.ID).OrderByDescending(x => x.Item2.Element.Depth).FirstOrDefault();
-
-                if (ClickDebug && (mouseDif || topMost?.Item2 != mouse.LastMouseOver))
-                {
-                    var elem = topMost?.Item2?.Element;
-                    Console.WriteLine($"[CLICK] down={mouseBtnDown} dif={mouseDif} top={(elem == null ? "none" : elem.GetType().Name)} lastDown={(mouse.LastMouseDown?.Element == null ? "none" : mouse.LastMouseDown.Element.GetType().Name)} at={mouse.MouseState.X},{mouse.MouseState.Y} id={mouse.ID} dead={mouse.Dead} multi={mouse.NewMultiMouse}");
-                }
-
 
                 if (topMost != null && !mouse.Dead)
                 {
@@ -541,20 +532,16 @@ namespace FSO.Common.Rendering.Framework.IO
                         if (mouse.LastMouseOver != null)
                         {
                             mouse.LastMouseDown = mouse.LastMouseOver;
-                            if (ClickDebug) Console.WriteLine($"[CLICK] MouseDown -> {mouse.LastMouseDown.Element.GetType().Name}");
                             mouse.LastMouseDown.Callback(UIMouseEventType.MouseDown, state);
                         }
-                        else if (ClickDebug) Console.WriteLine($"[CLICK] MouseDown DROPPED (no element under pointer)");
                     }
                     else
                     {
                         if (mouse.LastMouseDown != null)
                         {
-                            if (ClickDebug) Console.WriteLine($"[CLICK] MouseUp -> {mouse.LastMouseDown.Element.GetType().Name}");
                             mouse.LastMouseDown.Callback(UIMouseEventType.MouseUp, state);
                             mouse.LastMouseDown = null;
                         }
-                        else if (ClickDebug) Console.WriteLine($"[CLICK] release with no MouseDown target (click lost)");
                     }
                 }
             }
