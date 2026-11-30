@@ -25,6 +25,14 @@ namespace FSO.Common.Rendering.Framework
 		private MouseState lastMouseState;
         private Vector2? prevTouchAvg;
         private const int TOUCH_ACCEPT_TIME = 5;
+        private static readonly bool InputDebug = System.Environment.GetEnvironmentVariable("SIMITONE_INPUT_DEBUG") != null;
+        /// <summary>Game window used for window-relative mouse sampling (set by the host game).</summary>
+        public static GameWindow MainWindow;
+        private static readonly bool InputDebugEveryFrame = System.Environment.GetEnvironmentVariable("SIMITONE_INPUT_EVERYFRAME") != null;
+        private int _inputFrames;
+        private int _inputFramesAtSample;
+        private double _inputLastSampleMs;
+        private bool _inputLastDown;
 
         public GameScreen(GraphicsDevice device)
         {
@@ -103,13 +111,38 @@ namespace FSO.Common.Rendering.Framework
                 //single mouse state
                 if (hasFocus)
                 {
-                    State.MouseState = Mouse.GetState();
+                    State.MouseState = MouseInputPump.Sample();
                     State.KeyboardState = Keyboard.GetState();
                 }
                 else
                 {
                     State.MouseState = new MouseState();
                     State.KeyboardState = new KeyboardState();
+                }
+
+                if (InputDebug)
+                {
+                    _inputFrames++;
+                    var nowMs = State.Time.TotalGameTime.TotalMilliseconds;
+                    var lDown = State.MouseState.LeftButton == ButtonState.Pressed;
+                    if (InputDebugEveryFrame)
+                    {
+                        var win = MainWindow;
+                        var ws = win != null ? Mouse.GetState(win) : State.MouseState;
+                        Console.WriteLine($"[FRAME] t={nowMs:F1} f={_inputFrames} {State.MouseState.X},{State.MouseState.Y} L={(lDown ? 1 : 0)} win={ws.X},{ws.Y} wl={(ws.LeftButton == ButtonState.Pressed ? 1 : 0)}");
+                    }
+                    if (lDown != _inputLastDown)
+                    {
+                        Console.WriteLine($"[INPUT] t={nowMs:F1} f={_inputFrames} {(lDown ? "DOWN" : "UP")} at {State.MouseState.X},{State.MouseState.Y} focus={hasFocus}");
+                        _inputLastDown = lDown;
+                    }
+                    if (_inputLastSampleMs > 0 && nowMs - _inputLastSampleMs >= 1000)
+                    {
+                        Console.WriteLine($"[FPS] {(_inputFrames - _inputFramesAtSample) * 1000.0 / (nowMs - _inputLastSampleMs):F1} pos={State.MouseState.X},{State.MouseState.Y}");
+                        _inputFramesAtSample = _inputFrames;
+                        _inputLastSampleMs = nowMs;
+                    }
+                    if (_inputLastSampleMs == 0) _inputLastSampleMs = nowMs;
                 }
 
                 if (State.KeyboardState.IsKeyDown(Keys.LeftAlt) && State.MouseState.LeftButton == ButtonState.Pressed)

@@ -498,6 +498,14 @@ namespace FSO.Client.UI.Framework
             //Set our absolute depth value
             this.Depth = state.Depth++;
 
+            //If our matrix is dirty, recalculate it now: hit tests in this update
+            //must match what was drawn last frame (matrices otherwise refresh in PreDraw,
+            //so clicks during zoom/pan tweens would test against stale positions).
+            if (_MtxDirty)
+            {
+                CalculateMatrix();
+            }
+
             //If our blend is dirty, recalculate it
             if (_OpacityDirty)
             {
