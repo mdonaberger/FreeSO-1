@@ -937,8 +937,18 @@ namespace FSO.Client.UI.Framework
         /// </summary>
         public void DrawLocalTextureRect(SpriteBatch batch, Texture2D texture, Rectangle from, Rectangle screenRect)
         {
+            DrawLocalTextureRect(batch, texture, from, screenRect, Color.White);
+        }
+
+        /// <summary>
+        /// As above, with an explicit tint. Textures drawn here are usually white gradient masks meant to
+        /// be tinted (the panel divider, for one); using the element's blend colour alone would paint them
+        /// solid white.
+        /// </summary>
+        public void DrawLocalTextureRect(SpriteBatch batch, Texture2D texture, Rectangle from, Rectangle screenRect, Color tint)
+        {
             if (screenRect.Width <= 0 || screenRect.Height <= 0) return;
-            batch.Draw(texture, screenRect, from, _BlendColor);
+            batch.Draw(texture, screenRect, from, new Color(_BlendColor.ToVector4() * tint.ToVector4()));
         }
 
         /// <summary>Where a local point lands on screen, in pixels.</summary>
