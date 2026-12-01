@@ -926,6 +926,39 @@ namespace FSO.Client.UI.Framework
         /// <param name="to"></param>
         /// <param name="scale"></param>
         /// <param name="blend"></param>
+        /// <summary>
+        /// Draws a texture region into an explicit integer rectangle in screen space.
+        ///
+        /// UI coordinates are multiplied by the element's accumulated scale when drawn, so an integer edge
+        /// in local space (50, say) lands on a fraction on screen (50 * 0.575), and flooring each slice's
+        /// start independently makes neighbouring slices overlap by that fraction. Two slices drawn over
+        /// the same pixel with alpha blending show up as a 1px line. Callers compute the shared boundaries
+        /// once, round them, and pass whole-pixel rectangles here so the slices tile exactly.
+        /// </summary>
+        public void DrawLocalTextureRect(SpriteBatch batch, Texture2D texture, Rectangle from, Rectangle screenRect)
+        {
+            if (screenRect.Width <= 0 || screenRect.Height <= 0) return;
+            batch.Draw(texture, screenRect, from, _BlendColor);
+        }
+
+        /// <summary>Where a local point lands on screen, in pixels.</summary>
+        public int LocalPointScreenX(float localX)
+        {
+            return (int)Math.Round((double)LocalPoint(new Vector2(localX, 0f)).X);
+        }
+
+        /// <summary>Where a local point lands on screen, in pixels.</summary>
+        public int LocalPointScreenY(float localY)
+        {
+            return (int)Math.Round((double)LocalPoint(new Vector2(0f, localY)).Y);
+        }
+
+        /// <summary>Height in screen pixels of a run of local units.</summary>
+        public int ScreenHeightOf(float localHeight)
+        {
+            return (int)Math.Round((double)(LocalPoint(new Vector2(0f, localHeight)).Y - LocalPoint(Vector2.Zero).Y));
+        }
+
         public void DrawLocalTexture(SpriteBatch batch, Texture2D texture, Nullable<Rectangle> from, Vector2 to, Vector2 scale, Color blend)
         {
             //if (!m_IsInvalidated)

@@ -398,26 +398,34 @@ namespace FSO.Client.UI.Controls
 
             if (Width != 0)
             {
-                //TODO: Work out these numbers once & cache them. Invalidate when texture or width changes
+                // Three slices tiled over one integer span of screen pixels. The UI is drawn scaled (0.575
+                // on a high-density display), so integer edges in local space land mid-pixel on screen and
+                // flooring each slice independently makes neighbours overlap by a fraction of a pixel,
+                // which shows as a 1px line between them. Compute the two shared boundaries once, round
+                // them to the pixel grid, and draw all three into whole-pixel rectangles.
+                var y0 = base.LocalPointScreenY(0);
+                var y1 = base.LocalPointScreenY(m_Height);
+                var height = Math.Max(1, y1 - y0);
 
-                /** left **/
-                base.DrawLocalTexture(SBatch, m_Texture, new Rectangle(offset, vOffset, m_WidthDiv3, m_Height), Vector2.Zero);
+                var xLeft = base.LocalPointScreenX(0);
+                var xMid = base.LocalPointScreenX(m_WidthDiv3);
+                var xRight = Math.Max(xMid + 1, base.LocalPointScreenX(Width - m_WidthDiv3));
+                var xEnd = Math.Max(xRight + 1, base.LocalPointScreenX(Width));
 
-                /** center
-                 * Rounded to whole pixels: the centre slice is the only one scaled, so leaving it at a
-                 * fractional offset puts its edge between pixels and draws a seam where it meets the
-                 * 1:1 halves (visible on high-density displays).
-                 */
-                var centerX = (float)Math.Round((double)m_WidthDiv3);
-                var centerRight = (float)Math.Round((double)(Width - m_WidthDiv3));
-                var centerScale = (centerRight - centerX) / m_WidthDiv3;
-                if (centerScale > 0)
-                {
-                    base.DrawLocalTexture(SBatch, m_Texture, new Rectangle(offset + m_WidthDiv3, vOffset, m_WidthDiv3, m_Height), new Vector2(centerX, 0), new Vector2(centerScale, 1.0f));
-                }
+                /** left (1:1) **/
+                base.DrawLocalTextureRect(SBatch, m_Texture,
+                    new Rectangle(offset, vOffset, m_WidthDiv3, m_Height),
+                    new Rectangle(xLeft, y0, xMid - xLeft, height));
 
-                /** right **/
-                base.DrawLocalTexture(SBatch, m_Texture, new Rectangle(offset + (m_Width - m_WidthDiv3), vOffset, m_WidthDiv3, m_Height), new Vector2(centerRight, 0));
+                /** centre: the only resampled part, stretched between the two slice edges **/
+                base.DrawLocalTextureRect(SBatch, m_Texture,
+                    new Rectangle(offset + m_WidthDiv3, vOffset, m_WidthDiv3, m_Height),
+                    new Rectangle(xMid, y0, xRight - xMid, height));
+
+                /** right (1:1) **/
+                base.DrawLocalTextureRect(SBatch, m_Texture,
+                    new Rectangle(offset + (m_Width - m_WidthDiv3), vOffset, m_WidthDiv3, m_Height),
+                    new Rectangle(xRight, y0, xEnd - xRight, height));
             }
             else
             {
