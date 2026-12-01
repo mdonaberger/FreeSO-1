@@ -20,6 +20,12 @@ namespace FSO.Common.Rendering.Framework
 
         public static Color ClearColor = new Color(0x72, 0x72, 0x72);
 
+        /// <summary>
+        /// When set, the frame is drawn into this target instead of the window and the host presents
+        /// it. Used to resample the frame with a chosen filter.
+        /// </summary>
+        public RenderTarget2D RenderTargetOverride;
+
         private int touchedFrames;
 		private int lastTouchCount;
 		private MouseState lastMouseState;
@@ -243,7 +249,7 @@ namespace FSO.Common.Rendering.Framework
                 }
             }
 
-            Device.SetRenderTarget(null);
+            Device.SetRenderTarget(RenderTargetOverride);
             Device.BlendState = BlendState.AlphaBlend;
             Device.Clear(ClearColor);
             //Device.RasterizerState.AlphaBlendEnable = true;

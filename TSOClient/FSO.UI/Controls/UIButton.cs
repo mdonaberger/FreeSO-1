@@ -403,11 +403,21 @@ namespace FSO.Client.UI.Controls
                 /** left **/
                 base.DrawLocalTexture(SBatch, m_Texture, new Rectangle(offset, vOffset, m_WidthDiv3, m_Height), Vector2.Zero);
 
-                /** center **/
-                base.DrawLocalTexture(SBatch, m_Texture, new Rectangle(offset + m_WidthDiv3, vOffset, m_WidthDiv3, m_Height), new Vector2(m_WidthDiv3, 0), new Vector2( (Width - (m_WidthDiv3 * 2)) / m_WidthDiv3, 1.0f));
+                /** center
+                 * Rounded to whole pixels: the centre slice is the only one scaled, so leaving it at a
+                 * fractional offset puts its edge between pixels and draws a seam where it meets the
+                 * 1:1 halves (visible on high-density displays).
+                 */
+                var centerX = (float)Math.Round((double)m_WidthDiv3);
+                var centerRight = (float)Math.Round((double)(Width - m_WidthDiv3));
+                var centerScale = (centerRight - centerX) / m_WidthDiv3;
+                if (centerScale > 0)
+                {
+                    base.DrawLocalTexture(SBatch, m_Texture, new Rectangle(offset + m_WidthDiv3, vOffset, m_WidthDiv3, m_Height), new Vector2(centerX, 0), new Vector2(centerScale, 1.0f));
+                }
 
                 /** right **/
-                base.DrawLocalTexture(SBatch, m_Texture, new Rectangle(offset + (m_Width - m_WidthDiv3), vOffset, m_WidthDiv3, m_Height), new Vector2(Width - m_WidthDiv3, 0));
+                base.DrawLocalTexture(SBatch, m_Texture, new Rectangle(offset + (m_Width - m_WidthDiv3), vOffset, m_WidthDiv3, m_Height), new Vector2(centerRight, 0));
             }
             else
             {
