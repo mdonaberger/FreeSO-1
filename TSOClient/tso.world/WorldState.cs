@@ -366,7 +366,11 @@ namespace FSO.LotView
             dir.Normalize();
             var ray = new Ray(p1, p2 - p1);
             ray.Direction.Normalize();
-            ray.Position -= new Vector3(0, (level - 1) * 2.95f * 3, 0);
+            // A storey is a height in the world: the floor of storey n is (n-1)*2.95*3 above the
+            // ground. The ray has to start above the ground to meet that storey's floor, so the
+            // origin moves UP. Lowering it instead made the ray meet the ground of the storey
+            // below, and the pointer named a tile that was not the one drawn under it.
+            ray.Position += new Vector3(0, (level - 1) * 2.95f * 3, 0);
             return ray;
         }
 
@@ -578,8 +582,7 @@ namespace FSO.LotView
         /// <returns>Indices of tile at position.</returns>
         public Vector2 GetTileAtPosWithScroll(Vector2 pos)
         {
-            var centre = new Vector2((WorldPxWidth / 2.0f), (WorldPxHeight / 2.0f) - TerrainHeight * (State.Level - 1));
-            return State.CenterTile + GetTileFromScreenPixels(pos - centre);
+            return State.CenterTile + GetTileFromScreen(pos - new Vector2((WorldPxWidth / 2.0f), (WorldPxHeight / 2.0f)-TerrainHeight*(State.Level-1)));
         }
 
         /// <summary>
@@ -589,46 +592,24 @@ namespace FSO.LotView
         /// <returns>Indices of tile at position.</returns>
         public Vector2 GetTileFromScreen(Vector2 pos) //gets floor tile at a screen position w/o scroll
         {
-            return TileFromPixels(pos, TilePxWidthHalf, TilePxHeightHalf);
-        }
-
-        /// <summary>
-        /// Gets indices of a tile given a position in real screen pixels.
-        ///
-        /// The tiles are laid out in a pixel space whose size depends on the zoom level only, but the
-        /// world is drawn scaled by PreciseZoom: the camera projection shrinks its box by PreciseZoom
-        /// and the 2D batch shrinks its pixel box by the same factor, so one tile covers
-        /// TilePxWidthHalf * PreciseZoom screen pixels. Dividing by the unscaled size would name a tile
-        /// PreciseZoom times too far away, so the pointer would land on a different tile than the one
-        /// drawn under it.
-        /// </summary>
-        public Vector2 GetTileFromScreenPixels(Vector2 pos)
-        {
-            return TileFromPixels(pos, TilePxWidthHalf * State.PreciseZoom, TilePxHeightHalf * State.PreciseZoom);
-        }
-
-        private Vector2 TileFromPixels(Vector2 pos, float pxWidth, float pxHeight)
-        {
-            if (pxWidth == 0 || pxHeight == 0) return Vector2.Zero;
-
             Vector2 result = new Vector2();
             switch (State.Rotation)
             {
                 case WorldRotation.TopLeft:
-                    result.Y = (pos.Y / pxHeight - pos.X / pxWidth) / 2;
-                    result.X = result.Y + pos.X / pxWidth;
+                    result.Y = (pos.Y / TilePxHeightHalf - pos.X / TilePxWidthHalf) / 2;
+                    result.X = result.Y + pos.X / TilePxWidthHalf;
                     break;
                 case WorldRotation.TopRight:
-                    result.Y = (- pos.Y / pxHeight - pos.X / pxWidth) / 2;
-                    result.X = -result.Y - pos.X / pxWidth;
+                    result.Y = (- pos.Y / TilePxHeightHalf - pos.X / TilePxWidthHalf) / 2;
+                    result.X = -result.Y - pos.X / TilePxWidthHalf;
                     break;
                 case WorldRotation.BottomRight:
-                    result.Y = (-pos.Y / pxHeight + pos.X / pxWidth) / 2;
-                    result.X = result.Y - pos.X / pxWidth;
+                    result.Y = (-pos.Y / TilePxHeightHalf + pos.X / TilePxWidthHalf) / 2;
+                    result.X = result.Y - pos.X / TilePxWidthHalf;
                     break;
                 case WorldRotation.BottomLeft:
-                    result.Y = (pos.Y / pxHeight + pos.X / pxWidth) / 2;
-                    result.X = pos.X / pxWidth - result.Y;
+                    result.Y = (pos.Y / TilePxHeightHalf + pos.X / TilePxWidthHalf) / 2;
+                    result.X = pos.X / TilePxWidthHalf - result.Y;
                     break;
             }
             return result;
