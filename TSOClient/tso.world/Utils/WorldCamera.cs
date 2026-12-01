@@ -177,15 +177,22 @@ namespace FSO.LotView.Utils
             depthRange /= PreciseZoom;
 
             var isoScale = Math.Sqrt(WorldSpace.WorldUnitsPerTile * WorldSpace.WorldUnitsPerTile * 2.0f) / diagnal;
-            var hb = (float)(m_Device.Viewport.Width * isoScale);
-            var vb = (float)(m_Device.Viewport.Height * isoScale);
 
+            // The visible world area is the layout size (ViewDimensions, in logical pixels) converted to
+            // world units, centred on the world origin, and it is drawn into whatever target is bound.
+            // When the target is larger than the layout - supersampling - the same area is rasterized at
+            // higher resolution, which is the point.
+            //
+            // This used to mix the two sizes: the right/top edge came from the device viewport while the
+            // left/bottom edge came from ViewDimensions. Those agree only when drawing straight to the
+            // window, so with supersampling the box was stretched and shifted and the world landed in a
+            // corner of the target with a black remainder.
             var viewDim = (ViewDimensions.X == -1) ? new Vector2(m_Device.Viewport.Width, m_Device.Viewport.Height) : ViewDimensions;
 
             var hb2 = (float)(viewDim.X * isoScale);
             var vb2 = (float)(viewDim.Y * isoScale);
 
-            m_Projection = Matrix.CreateOrthographicOffCenter(-hb2, -hb2+(hb*2), vb2 - (vb * 2), vb2, -(150.0f+depthRange-64), depthRange);
+            m_Projection = Matrix.CreateOrthographicOffCenter(-hb2, hb2, -vb2, vb2, -(150.0f+depthRange-64), depthRange);
         }
 
         public Matrix GetInnerRotationMatrix(bool withOff = false)
