@@ -178,16 +178,15 @@ namespace FSO.LotView.Utils
 
             var isoScale = Math.Sqrt(WorldSpace.WorldUnitsPerTile * WorldSpace.WorldUnitsPerTile * 2.0f) / diagnal;
 
-            // The visible world area is the layout size (ViewDimensions, in logical pixels) converted to
-            // world units, centred on the world origin, and it is drawn into whatever target is bound.
-            // When the target is larger than the layout - supersampling - the same area is rasterized at
-            // higher resolution, which is the point.
+            // The projection must describe the surface the world is actually rasterized into - the device
+            // viewport - because that is also what _2DWorldBatch.ResetMatrices uses to place sprites and
+            // what picking unprojects through.
             //
-            // This used to mix the two sizes: the right/top edge came from the device viewport while the
-            // left/bottom edge came from ViewDimensions. Those agree only when drawing straight to the
-            // window, so with supersampling the box was stretched and shifted and the world landed in a
-            // corner of the target with a black remainder.
-            var viewDim = (ViewDimensions.X == -1) ? new Vector2(m_Device.Viewport.Width, m_Device.Viewport.Height) : ViewDimensions;
+            // ViewDimensions is the UI canvas size, which is larger than the window when the UI is drawn
+            // scaled down. Mixing the two (box sized from the canvas, drawn into the window, or the other
+            // way round) makes the world, its foundation and the ground plane stretch by that ratio and
+            // stop lining up.
+            var viewDim = new Vector2(m_Device.Viewport.Width, m_Device.Viewport.Height);
 
             var hb2 = (float)(viewDim.X * isoScale);
             var vb2 = (float)(viewDim.Y * isoScale);
