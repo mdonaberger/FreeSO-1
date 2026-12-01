@@ -9,7 +9,7 @@ namespace FSO.Client.UI.Framework
     {
         public UIScreen() : base()
         {
-            ScaleX = ScaleY = FSOEnvironment.DPIScaleFactor;
+            ScaleX = ScaleY = FSOEnvironment.UIScale;
         }
 
         public virtual void OnShow()

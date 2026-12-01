@@ -346,7 +346,7 @@ namespace FSO.Client.UI
         public void DrawTooltip(SpriteBatch batch, Vector2 position, float opacity, Color color)
         {
             TextStyle style = TextStyle.DefaultLabel.Clone();
-            var toolScale = FSOEnvironment.DPIScaleFactor; //*zoom scale?
+            var toolScale = FSOEnvironment.UIScale; //*zoom scale?
             style.Color = color;
             style.Size = (int)(8 * toolScale);
 
@@ -361,7 +361,7 @@ namespace FSO.Client.UI
             int width = (int)(wrapped.MaxWidth + 10*toolScale);
             int height = (int)(toolScale * 13 * wrapped.Lines.Count + 4); //13 per line + 4.
 
-            position.X = Math.Min(position.X, GlobalSettings.Default.GraphicsWidth*FSOEnvironment.DPIScaleFactor - width);
+            position.X = Math.Min(position.X, GlobalSettings.Default.GraphicsWidth - width);
             position.Y = Math.Max(position.Y, height);
 
             var whiteRectangle = TextureGenerator.GetPxWhite(batch.GraphicsDevice);
@@ -388,7 +388,7 @@ namespace FSO.Client.UI
                 }
                 else
                     batch.DrawString(style.SpriteFont, wrapped.Lines[i], pos, color * opacity, 0, Vector2.Zero, scale, SpriteEffects.None, 0);
-                position.Y += 13 * FSOEnvironment.DPIScaleFactor;
+                position.Y += 13 * FSOEnvironment.UIScale;
             }
         }
 

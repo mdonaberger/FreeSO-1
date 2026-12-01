@@ -20,6 +20,12 @@ namespace FSO.Common
         public static float UIZoomFactor = 1f;
         public static float DPIScaleFactor = 1;
         /// <summary>
+        /// Layout scale for the UI: one UI unit covers this many window pixels. Kept separate from
+        /// DPIScaleFactor because that value is also used to convert window coordinates into world
+        /// coordinates for picking - mixing the two made the pointer drift away from the cursor.
+        /// </summary>
+        public static float UIScale = 1;
+        /// <summary>
         /// Extra supersampling applied to the whole scene on high-density displays: the backbuffer is
         /// this many device pixels per UI point, so UI elements keep their point size (and text stays
         /// crisp) instead of being upscaled by the compositor.
